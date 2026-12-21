@@ -437,46 +437,148 @@ footer a{color:#397f78}
   }
 }
 
-/* Say hello button interaction */
-.say-hello-button {
+
+/* Contact message form */
+.contact-form-card {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 42px;
+  background: #0d1220;
+  border: 1px solid #293044;
+  border-radius: 22px;
+  color: #f5f5f7;
+}
+
+.contact-form-heading h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  color: #fff;
+}
+
+.contact-form-heading p {
+  margin: 0 0 32px;
+  color: #929bb0;
+  line-height: 1.6;
+}
+
+.message-form {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.message-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #dce1ed;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 25px;
+}
+
+.message-form input:not([type="hidden"]),
+.message-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px 18px;
+  background: #080c18;
+  border: 1px solid #30374a;
+  border-radius: 11px;
+  outline: none;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.message-form input::placeholder,
+.message-form textarea::placeholder {
+  color: #727d94;
+}
+
+.message-form input:focus,
+.message-form textarea:focus {
+  border-color: #4389f5;
+  box-shadow: 0 0 0 3px #4389f522;
+}
+
+.message-form textarea {
+  min-height: 170px;
+  resize: vertical;
+}
+
+.form-submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.send-message-button {
+  min-height: 58px;
+  padding: 0 27px;
+  background: #397ff0;
+  color: #fff;
+  border: none;
+  border-radius: 11px;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 10px;
+  gap: 12px;
   cursor: pointer;
-  text-decoration: none;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.25s ease,
-    background 0.25s ease;
 }
 
-.say-hello-button:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 24px rgba(48, 40, 58, 0.18);
+.send-message-button:disabled {
+  opacity: .65;
+  cursor: not-allowed;
 }
 
-.say-hello-button:focus-visible {
-  outline: 3px solid #397f78;
-  outline-offset: 4px;
+.form-recipient {
+  color: #929bb0;
+  font-size: 14px;
 }
 
-.say-hello-button svg {
-  transition: transform 0.25s ease;
+.form-success {
+  color: #65d69a;
+  margin: 0;
 }
 
-.say-hello-button:hover svg {
-  transform: translate(3px, -3px);
+.form-error {
+  color: #ff8585;
+  margin: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .say-hello-button,
-  .say-hello-button svg {
-    transition: none;
+.form-honeypot {
+  position: absolute !important;
+  left: -10000px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+}
+
+@media (max-width: 650px) {
+  .contact-form-card {
+    padding: 25px 20px;
   }
 
-  .say-hello-button:hover,
-  .say-hello-button:hover svg {
-    transform: none;
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .form-submit-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .form-recipient {
+    overflow-wrap: anywhere;
   }
 }

@@ -1227,149 +1227,139 @@ function Achievements() {
 
 
 function Contact() {
-  const email = 'vaishnavibele693@gmail.com';
+  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
 
-  const subject = encodeURIComponent(
-    "Hello Vaishnavi! Let's connect"
-  );
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
 
-  const body = encodeURIComponent(
-    `Hi Vaishnavi,
+    const form = event.currentTarget;
+    setStatus("sending");
 
-I visited your portfolio and would love to connect with you.
+    try {
+      const response = await fetch("https://formspree.io/f/YOUR_FORM_ID", {
+        method: "POST",
+        body: new FormData(form),
+        headers: {
+          Accept: "application/json",
+        },
+      });
 
-I'd like to discuss an opportunity or an idea with you.
+      if (!response.ok) {
+        throw new Error("Message could not be sent.");
+      }
 
-Looking forward to hearing from you!
-
-Best regards,`
-  );
-
-  const emailLink = `mailto:${email}?subject=${subject}&body=${body}`;
+      setStatus("success");
+      form.reset();
+    } catch {
+      setStatus("error");
+    }
+  }
 
   return (
     <section className="contact section-wrap" id="contact">
-
-      <div className="contact-card">
-
-        <div className="contact-copy">
-
-          <div className="eyebrow">
-            THE LAST PAGE · NOT THE END
-          </div>
-
-          <h2>
-            Have an interesting problem?
-            <br />
-            <em>Let's build something intelligent.</em>
-          </h2>
-
+      <div className="contact-form-card">
+        <div className="contact-form-heading">
+          <h2>Write a Message</h2>
           <p>
-            I'm always happy to connect with curious people,
-            exchange ideas and explore opportunities to build
-            useful things.
+            Send a message directly to vaishnavibele693@gmail.com.
           </p>
+        </div>
 
-          {/* SAY HELLO EMAIL BUTTON */}
-          <a
-            className="button button-dark say-hello-button"
-            href={emailLink}
-            aria-label="Send an email to Vaishnavi"
-          >
-            Say hello
-            <Send size={16} />
-          </a>
+        <form onSubmit={handleSubmit} className="message-form">
+          <div className="form-row">
+            <label>
+              Name
+              <input
+                type="text"
+                name="name"
+                placeholder="Your name"
+                required
+                maxLength={100}
+              />
+            </label>
 
-          <div className="socials">
-
-            <a
-              href="https://github.com/Vaishnavi-bele"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Github />
-              GitHub
-              <ArrowUpRight size={13} />
-            </a>
-
-            <a
-              href="https://www.linkedin.com/in/vaishnavi-bele-019316277"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Linkedin />
-              LinkedIn
-              <ArrowUpRight size={13} />
-            </a>
-
-            <a href={emailLink}>
-              <Mail />
+            <label>
               Email
-              <ArrowUpRight size={13} />
-            </a>
-
+              <input
+                type="email"
+                name="email"
+                placeholder="you@example.com"
+                required
+                maxLength={254}
+              />
+            </label>
           </div>
 
-        </div>
+          <label>
+            Subject (optional)
+            <input
+              type="text"
+              name="subject"
+              placeholder="Opportunity, collaboration, or project discussion"
+              maxLength={150}
+            />
+          </label>
 
-        <div className="contact-art">
+          <label>
+            Message
+            <textarea
+              name="message"
+              placeholder="Share a brief note about the role, project, or idea you'd like to discuss..."
+              required
+              rows={6}
+              maxLength={5000}
+            />
+          </label>
 
-          <div className="contact-doodle-card">
+          <input
+            type="text"
+            name="_gotcha"
+            className="form-honeypot"
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+          />
 
-            <span className="contact-doodle-star">
-              <PencilLine size={22} />
+          <div className="form-submit-row">
+            <button
+              className="button button-dark send-message-button"
+              type="submit"
+              disabled={status === "sending"}
+            >
+              <Send size={17} />
+              {status === "sending" ? "Sending..." : "Send Message"}
+            </button>
+
+            <span className="form-recipient">
+              Direct response via vaishnavibele693@gmail.com
             </span>
-
-            <span className="contact-doodle-label">
-              A GOOD IDEA
-              <br />
-              STARTS SOMEWHERE
-            </span>
-
-            <div className="contact-doodle-icon">
-              <Lightbulb size={58} />
-            </div>
-
-            <strong>
-              Think it.
-              <br />
-              <em>Build it.</em>
-              <br />
-              Share it.
-            </strong>
-
-            <span className="contact-doodle-foot">
-              one curious step at a time ↗
-            </span>
-
           </div>
 
-          <span className="contact-spark">
-            <Leaf size={24} />
-          </span>
+          {status === "success" && (
+            <p className="form-success" role="status">
+              ✓ Your message has been sent successfully!
+            </p>
+          )}
 
-        </div>
-
+          {status === "error" && (
+            <p className="form-error" role="alert">
+              Something went wrong. Please try again.
+            </p>
+          )}
+        </form>
       </div>
 
       <footer>
-
         <span>© 2026 Vaishnavi Bele</span>
-
         <span>
-          Made with curiosity, coffee & a little bit of code
-          <Heart size={13} />
+          Made with curiosity, coffee & a little bit of code <Heart size={13} />
         </span>
-
-        <a href="#home">
-          Back to top ↑
-        </a>
-
+        <a href="#home">Back to top ↑</a>
       </footer>
-
     </section>
   );
 }
+
 
 function App() {
   const [minimumElapsed, setMinimumElapsed] = useState(false);
