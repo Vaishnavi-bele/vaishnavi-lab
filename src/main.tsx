@@ -485,23 +485,24 @@ function Journey() {
             </motion.div>
           </AnimatePresence>
 
-          <div className="journey-tabs">
-            {locations.map((location, index) => (
-              <button
-                key={location.name}
-                type="button"
-                onFocus={() => setActive(index)}
-                onClick={() => setActive(index)}
-                className={active === index ? 'selected' : ''}
-                aria-pressed={active === index}
-              >
-                <span
-                  style={{ background: location.color }}
-                />
-                {location.name.split(' ·')[0]}
-              </button>
-            ))}
-          </div>
+          
+        <div className="journey-tabs">
+        {locations.map((location, index) => (
+            <button
+            key={location.name}
+            type="button"
+            onMouseEnter={() => setActive(index)}
+            onFocus={() => setActive(index)}
+            onClick={() => setActive(index)}
+            className={active === index ? 'selected' : ''}
+            aria-pressed={active === index}
+            >
+            <span style={{ background: location.color }} />
+            {location.name.split(' ·')[0]}
+            </button>
+        ))}
+        </div>
+
 
           <div className="detail-note">
             <Star size={14} />
