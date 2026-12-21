@@ -336,12 +336,14 @@ function About() {
     </section>
   );
 }
+
 function JourneyMapController({ active }: { active: number }) {
   const map = useMap();
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     const location = locations[active];
+
     if (!location) return;
 
     map.flyTo(location.coords, 7, {
@@ -355,23 +357,29 @@ function JourneyMapController({ active }: { active: number }) {
 }
 
 function Journey() {
-  const [active, setActive] = useState(1);
+  const [active, setActive] = useState(0);
   const [tileError, setTileError] = useState(false);
   const reduceMotion = useReducedMotion();
+
   const current = locations[active];
 
   return (
     <section className="journey section-wrap" id="journey">
       <SectionHeading
         kicker="CHAPTER 02 · PLACES & MILESTONES"
-        title={<>A journey, <em>in little dots.</em></>}
+        title={
+          <>
+            A journey, <em>in little dots.</em>
+          </>
+        }
         sub="Every place added a new layer to the story. Pick a pin to open that chapter."
       />
 
       <div className="journey-layout">
         <div className="map-shell">
           <div className="map-label">
-            <MapPin size={14} /> INDIA · MY LEARNING TRAIL
+            <MapPin size={14} />
+            INDIA · MY LEARNING TRAIL
           </div>
 
           <MapContainer
@@ -385,49 +393,52 @@ function Journey() {
 
             <TileLayer
               eventHandlers={{
-                tileerror: () => setTileError(true)
+                tileerror: () => setTileError(true),
+                tileload: () => setTileError(false)
               }}
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
 
-            {locations.map((l, i) => (
+            {locations.map((location, index) => (
               <CircleMarker
-                key={l.name}
-                center={l.coords}
-                radius={active === i ? 11 : 8}
+                key={location.name}
+                center={location.coords}
+                radius={active === index ? 12 : 7}
                 pathOptions={{
                   color: '#fffaf1',
-                  weight: 4,
-                  fillColor: l.color,
-                  fillOpacity: 1
+                  weight: active === index ? 4 : 2,
+                  fillColor: location.color,
+                  fillOpacity: active === index ? 1 : 0.65
                 }}
                 eventHandlers={{
-                  mouseover: () => setActive(i),
-                  click: () => setActive(i)
+                  click: () => setActive(index)
                 }}
               >
-                <Tooltip
-                  direction="top"
-                  offset={[0, -8]}
-                  opacity={1}
-                  permanent={active === i}
-                  className="map-tooltip"
-                >
-                  {l.name}
-                </Tooltip>
+                {active === index && (
+                  <Tooltip
+                    direction="top"
+                    offset={[0, -10]}
+                    opacity={1}
+                    permanent
+                    className="map-tooltip"
+                  >
+                    {location.name}
+                  </Tooltip>
+                )}
               </CircleMarker>
             ))}
           </MapContainer>
 
           {tileError && (
             <div className="map-tile-warning" role="status">
-              Map tiles could not load. You can still explore every location using the chapter buttons.
+              Map tiles could not load. You can still explore every location
+              using the chapter buttons.
             </div>
           )}
 
           <div className="map-footnote">
-            Hover over a marker or tap to explore <span>↗</span>
+            Select a marker or chapter to explore <span>↗</span>
           </div>
         </div>
 
@@ -441,16 +452,30 @@ function Journey() {
               key={active}
               initial={reduceMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? undefined : { opacity: 0, y: -8 }}
-              transition={{ duration: reduceMotion ? 0 : 0.22 }}
+              exit={
+                reduceMotion
+                  ? undefined
+                  : { opacity: 0, y: -8 }
+              }
+              transition={{
+                duration: reduceMotion ? 0 : 0.22
+              }}
             >
-              <div className="detail-tag" style={{ color: current.color }}>
+              <div
+                className="detail-tag"
+                style={{ color: current.color }}
+              >
                 {current.tag}
               </div>
 
-              <div className="detail-period">{current.period}</div>
+              <div className="detail-period">
+                {current.period}
+              </div>
+
               <h3>{current.name}</h3>
+
               <h4>{current.role}</h4>
+
               <p>{current.story}</p>
 
               <div className="detail-place">
@@ -461,17 +486,19 @@ function Journey() {
           </AnimatePresence>
 
           <div className="journey-tabs">
-            {locations.map((l, i) => (
+            {locations.map((location, index) => (
               <button
-                key={l.name}
-                onMouseEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
-                onClick={() => setActive(i)}
-                className={active === i ? 'selected' : ''}
-                aria-pressed={active === i}
+                key={location.name}
+                type="button"
+                onFocus={() => setActive(index)}
+                onClick={() => setActive(index)}
+                className={active === index ? 'selected' : ''}
+                aria-pressed={active === index}
               >
-                <span style={{ background: l.color }} />
-                {l.name.split(' ·')[0]}
+                <span
+                  style={{ background: location.color }}
+                />
+                {location.name.split(' ·')[0]}
               </button>
             ))}
           </div>
