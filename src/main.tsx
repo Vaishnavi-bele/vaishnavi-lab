@@ -518,17 +518,23 @@ function Journey() {
   );
 }
 
+
 function Projects() {
   const [selected, setSelected] = useState<number | null>(null);
+  const [activeCard, setActiveCard] = useState<number | null>(null);
+
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+
   const reduceMotion = useReducedMotion();
 
+  // Modal keyboard and focus management
   useEffect(() => {
     if (selected === null) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
+
     closeButtonRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
@@ -540,8 +546,9 @@ function Projects() {
       if (event.key !== 'Tab') return;
 
       const dialog = document.querySelector('.case-modal');
+
       const focusable = dialog?.querySelectorAll<HTMLElement>(
-        'a[href],button:not([disabled]),[tabindex]:not([tabindex="-1"])'
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
 
       if (!focusable?.length) return;
@@ -552,7 +559,10 @@ function Projects() {
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
         last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+      } else if (
+        !event.shiftKey &&
+        document.activeElement === last
+      ) {
         event.preventDefault();
         first.focus();
       }
@@ -567,135 +577,261 @@ function Projects() {
     };
   }, [selected]);
 
+  // Close modal
+  const closeModal = () => {
+    setSelected(null);
+  };
+
   return (
     <section className="projects section-wrap" id="projects">
+
       <SectionHeading
         kicker="CHAPTER 03 · THE EXPERIMENT SHELF"
-        title={<>Things I've <em>made.</em></>}
+        title={
+          <>
+            Things I've <em>made.</em>
+          </>
+        }
         sub="A few ideas that escaped my notebook and became real projects."
       />
 
+      {/* PROJECT CARDS */}
       <div className="project-grid">
+
         {projects.map((p, i) => (
           <motion.article
-            className={`project-card ${p.accent}`}
             key={p.n}
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.15 }}
-            transition={{ delay: i * 0.07, duration: 0.45 }}
+            className={`project-card ${p.accent} ${
+              activeCard === i || selected === i ? 'selected' : ''
+            }`}
+
+            initial={
+              reduceMotion
+                ? false
+                : { opacity: 0, y: 24 }
+            }
+
+            whileInView={
+              reduceMotion
+                ? undefined
+                : { opacity: 1, y: 0 }
+            }
+
+            viewport={{
+              once: true,
+              amount: 0.15
+            }}
+
+            transition={{
+              delay: i * 0.07,
+              duration: 0.45
+            }}
+
+            // Mouse hover selection
+            onMouseEnter={() => setActiveCard(i)}
+            onMouseLeave={() => setActiveCard(null)}
+
+            // Keyboard focus selection
+            onFocusCapture={() => setActiveCard(i)}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                setActiveCard(null);
+              }
+            }}
           >
+
             <div className="project-top">
-              <span className="project-number">{p.n} / EXPERIMENT</span>
-              <span className="project-icon">{p.icon}</span>
+              <span className="project-number">
+                {p.n} / EXPERIMENT
+              </span>
+
+              <span className="project-icon">
+                {p.icon}
+              </span>
             </div>
 
-            <div className="project-category">{p.category}</div>
+            <div className="project-category">
+              {p.category}
+            </div>
+
             <h3>{p.title}</h3>
+
             <p>{p.desc}</p>
 
             <div className="stack">
-              {p.stack.map(s => <span key={s}>{s}</span>)}
+              {p.stack.map((s) => (
+                <span key={s}>{s}</span>
+              ))}
             </div>
 
             <div className="project-bottom">
+
               <span className="project-status">
-                <i /> {p.status}
+                <i />
+                {p.status}
               </span>
 
               <button
+                type="button"
                 className="details-link"
                 onClick={(event) => {
                   triggerRef.current = event.currentTarget;
                   setSelected(i);
                 }}
+                aria-haspopup="dialog"
+                aria-label={`Open case file for ${p.title}`}
               >
-                Open case file <ArrowUpRight size={15} />
+                Open case file
+                <ArrowUpRight size={15} />
               </button>
+
             </div>
           </motion.article>
         ))}
+
       </div>
 
+      {/* PROJECT FOOTER */}
       <div className="project-foot">
-        <span>More experiments live in the workshop.</span>
+
+        <span>
+          More experiments live in the workshop.
+        </span>
+
         <a
           href="https://github.com/Vaishnavi-bele"
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
         >
-          Explore all repositories <Github size={16} />
+          Explore all repositories
+          <Github size={16} />
         </a>
+
       </div>
 
+      {/* PROJECT DETAILS MODAL */}
       <AnimatePresence>
+
         {selected !== null && (
           <motion.div
             className="modal-backdrop"
-            initial={reduceMotion ? false : { opacity: 0 }}
+
+            initial={
+              reduceMotion
+                ? false
+                : { opacity: 0 }
+            }
+
             animate={{ opacity: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0 }}
-            onClick={() => setSelected(null)}
+
+            exit={
+              reduceMotion
+                ? undefined
+                : { opacity: 0 }
+            }
+
+            onClick={closeModal}
           >
+
             <motion.div
               className="case-modal"
+
               role="dialog"
               aria-modal="true"
               aria-labelledby="case-modal-title"
-              initial={reduceMotion ? false : { y: 24, scale: 0.97 }}
-              animate={{ y: 0, scale: 1 }}
-              exit={reduceMotion ? undefined : { y: 20, scale: 0.97 }}
-              onClick={e => e.stopPropagation()}
+              aria-describedby="case-modal-description"
+
+              initial={
+                reduceMotion
+                  ? false
+                  : { y: 24, scale: 0.97 }
+              }
+
+              animate={{
+                y: 0,
+                scale: 1
+              }}
+
+              exit={
+                reduceMotion
+                  ? undefined
+                  : { y: 20, scale: 0.97 }
+              }
+
+              onClick={(event) => event.stopPropagation()}
             >
+
+              {/* CLOSE BUTTON */}
               <button
                 ref={closeButtonRef}
+                type="button"
                 className="modal-close"
-                onClick={() => setSelected(null)}
+                onClick={closeModal}
                 aria-label="Close project details"
               >
                 <X />
               </button>
 
+              {/* PROJECT INFORMATION */}
               <div className="eyebrow">
                 CASE FILE · {projects[selected].n}
               </div>
 
-              <h3 id="case-modal-title">{projects[selected].title}</h3>
-              <p>{projects[selected].desc}</p>
+              <h3 id="case-modal-title">
+                {projects[selected].title}
+              </h3>
+
+              <p id="case-modal-description">
+                {projects[selected].desc}
+              </p>
 
               <h4>Inside the experiment</h4>
+
               <ul>
-                {projects[selected].details.map(d => (
-                  <li key={d}>{d}</li>
+                {projects[selected].details.map((detail) => (
+                  <li key={detail}>
+                    {detail}
+                  </li>
                 ))}
               </ul>
 
+              {/* TECHNOLOGY STACK */}
               <div className="stack">
-                {projects[selected].stack.map(s => (
-                  <span key={s}>{s}</span>
+                {projects[selected].stack.map((technology) => (
+                  <span key={technology}>
+                    {technology}
+                  </span>
                 ))}
               </div>
 
+              {/* GITHUB LINK */}
               <a
                 className="button button-dark"
                 href={projects[selected].repo}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
               >
-                View on GitHub <ExternalLink size={15} />
+                View on GitHub
+                <ExternalLink size={15} />
               </a>
 
               <p className="modal-disclaimer">
-                Project descriptions summarize the public repository and supplied resume.
-                Check each repository for the latest implementation details.
+                Project descriptions summarize the public repository
+                and supplied resume. Check each repository for the
+                latest implementation details.
               </p>
+
             </motion.div>
+
           </motion.div>
         )}
+
       </AnimatePresence>
+
     </section>
   );
 }
+
 
 const playground = [
   {
@@ -1089,58 +1225,104 @@ function Achievements() {
   );
 }
 
+
 function Contact() {
+  const email = 'vaishnavibele693@gmail.com';
+
+  const subject = encodeURIComponent(
+    "Hello Vaishnavi! Let's connect"
+  );
+
+  const body = encodeURIComponent(
+    `Hi Vaishnavi,
+
+I visited your portfolio and would love to connect with you.
+
+I'd like to discuss an opportunity or an idea with you.
+
+Looking forward to hearing from you!
+
+Best regards,`
+  );
+
+  const emailLink = `mailto:${email}?subject=${subject}&body=${body}`;
+
   return (
     <section className="contact section-wrap" id="contact">
+
       <div className="contact-card">
+
         <div className="contact-copy">
-          <div className="eyebrow">THE LAST PAGE · NOT THE END</div>
+
+          <div className="eyebrow">
+            THE LAST PAGE · NOT THE END
+          </div>
 
           <h2>
-            Have an interesting problem?<br />
+            Have an interesting problem?
+            <br />
             <em>Let's build something intelligent.</em>
           </h2>
 
           <p>
-            I'm always happy to connect with curious people, exchange ideas
-            and explore opportunities to build useful things.
+            I'm always happy to connect with curious people,
+            exchange ideas and explore opportunities to build
+            useful things.
           </p>
 
-          <a className="button button-dark" href="mailto:vaishnavibele693@gmail.com">
-            Say hello <Send size={16} />
+          {/* SAY HELLO EMAIL BUTTON */}
+          <a
+            className="button button-dark say-hello-button"
+            href={emailLink}
+            aria-label="Send an email to Vaishnavi"
+          >
+            Say hello
+            <Send size={16} />
           </a>
 
           <div className="socials">
+
             <a
               href="https://github.com/Vaishnavi-bele"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
-              <Github /> GitHub <ArrowUpRight size={13} />
+              <Github />
+              GitHub
+              <ArrowUpRight size={13} />
             </a>
 
             <a
               href="https://www.linkedin.com/in/vaishnavi-bele-019316277"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
             >
-              <Linkedin /> LinkedIn <ArrowUpRight size={13} />
+              <Linkedin />
+              LinkedIn
+              <ArrowUpRight size={13} />
             </a>
 
-            <a href="mailto:vaishnavibele693@gmail.com">
-              <Mail /> Email <ArrowUpRight size={13} />
+            <a href={emailLink}>
+              <Mail />
+              Email
+              <ArrowUpRight size={13} />
             </a>
+
           </div>
+
         </div>
 
         <div className="contact-art">
+
           <div className="contact-doodle-card">
+
             <span className="contact-doodle-star">
               <PencilLine size={22} />
             </span>
 
             <span className="contact-doodle-label">
-              A GOOD IDEA<br />
+              A GOOD IDEA
+              <br />
               STARTS SOMEWHERE
             </span>
 
@@ -1149,29 +1331,42 @@ function Contact() {
             </div>
 
             <strong>
-              Think it.<br />
-              <em>Build it.</em><br />
+              Think it.
+              <br />
+              <em>Build it.</em>
+              <br />
               Share it.
             </strong>
 
             <span className="contact-doodle-foot">
               one curious step at a time ↗
             </span>
+
           </div>
 
           <span className="contact-spark">
             <Leaf size={24} />
           </span>
+
         </div>
+
       </div>
 
       <footer>
+
         <span>© 2026 Vaishnavi Bele</span>
+
         <span>
-          Made with curiosity, coffee & a little bit of code <Heart size={13} />
+          Made with curiosity, coffee & a little bit of code
+          <Heart size={13} />
         </span>
-        <a href="#home">Back to top ↑</a>
+
+        <a href="#home">
+          Back to top ↑
+        </a>
+
       </footer>
+
     </section>
   );
 }
