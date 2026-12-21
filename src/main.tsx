@@ -1226,140 +1226,277 @@ function Achievements() {
 }
 
 
-function Contact() {
-  const [status, setStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+function Contact() {
+  const [showMessageForm, setShowMessageForm] = useState(false);
+  const [status, setStatus] = useState<"idle" | "error">("idle");
+
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const form = event.currentTarget;
-    setStatus("sending");
+    const formData = new FormData(form);
 
-    try {
-      const response = await fetch("https://formspree.io/f/YOUR_FORM_ID", {
-        method: "POST",
-        body: new FormData(form),
-        headers: {
-          Accept: "application/json",
-        },
-      });
+    const name = String(formData.get("name") || "").trim();
+    const email = String(formData.get("email") || "").trim();
+    const subject = String(formData.get("subject") || "").trim();
+    const message = String(formData.get("message") || "").trim();
 
-      if (!response.ok) {
-        throw new Error("Message could not be sent.");
-      }
-
-      setStatus("success");
-      form.reset();
-    } catch {
+    if (
+      !name ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
+      !message
+    ) {
       setStatus("error");
+      return;
     }
+
+    const gmailUrl = new URL("https://mail.google.com/mail/");
+
+    gmailUrl.searchParams.set("view", "cm");
+    gmailUrl.searchParams.set("fs", "1");
+    gmailUrl.searchParams.set("to", "vaishnavibele693@gmail.com");
+    gmailUrl.searchParams.set(
+      "su",
+      subject || "Portfolio Contact - New Message"
+    );
+    gmailUrl.searchParams.set(
+      "body",
+      `Hello Vaishnavi,
+
+${message}
+
+Regards,
+${name}
+${email}`
+    );
+
+    window.open(
+      gmailUrl.toString(),
+      "_blank",
+      "noopener,noreferrer"
+    );
+
+    setStatus("idle");
+  }
+
+  function openMessageForm() {
+    setShowMessageForm(true);
+    setStatus("idle");
+
+    setTimeout(() => {
+      document.getElementById("contact-form")?.scrollIntoView({
+        behavior: "smooth",
+        block: "center",
+      });
+    }, 100);
+  }
+
+  function closeMessageForm() {
+    setShowMessageForm(false);
+    setStatus("idle");
   }
 
   return (
     <section className="contact section-wrap" id="contact">
-      <div className="contact-form-card">
-        <div className="contact-form-heading">
-          <h2>Write a Message</h2>
-          <p>
-            Send a message directly to vaishnavibele693@gmail.com.
-          </p>
-        </div>
 
-        <form onSubmit={handleSubmit} className="message-form">
-          <div className="form-row">
-            <label>
-              Name
-              <input
-                type="text"
-                name="name"
-                placeholder="Your name"
-                required
-                maxLength={100}
-              />
-            </label>
-
-            <label>
-              Email
-              <input
-                type="email"
-                name="email"
-                placeholder="you@example.com"
-                required
-                maxLength={254}
-              />
-            </label>
+      {/* Contact introduction */}
+      <div className="contact-card">
+        <div className="contact-copy">
+          <div className="eyebrow">
+            THE LAST PAGE · NOT THE END
           </div>
 
-          <label>
-            Subject (optional)
-            <input
-              type="text"
-              name="subject"
-              placeholder="Opportunity, collaboration, or project discussion"
-              maxLength={150}
-            />
-          </label>
+          <h2>
+            Have an interesting problem?
+            <br />
+            <em>Let's build something intelligent.</em>
+          </h2>
 
-          <label>
-            Message
-            <textarea
-              name="message"
-              placeholder="Share a brief note about the role, project, or idea you'd like to discuss..."
-              required
-              rows={6}
-              maxLength={5000}
-            />
-          </label>
+          <p>
+            I'm always happy to connect with curious people,
+            exchange ideas and explore opportunities to build useful things.
+          </p>
 
-          <input
-            type="text"
-            name="_gotcha"
-            className="form-honeypot"
-            tabIndex={-1}
-            autoComplete="off"
-            aria-hidden="true"
-          />
+          <button
+            type="button"
+            className="button button-dark"
+            onClick={openMessageForm}
+          >
+            Say hello <Send size={16} />
+          </button>
 
-          <div className="form-submit-row">
-            <button
-              className="button button-dark send-message-button"
-              type="submit"
-              disabled={status === "sending"}
+          <div className="socials">
+            <a
+              href="https://github.com/Vaishnavi-bele"
+              target="_blank"
+              rel="noreferrer"
             >
-              <Send size={17} />
-              {status === "sending" ? "Sending..." : "Send Message"}
-            </button>
+              <Github /> GitHub <ArrowUpRight size={13} />
+            </a>
 
-            <span className="form-recipient">
-              Direct response via vaishnavibele693@gmail.com
+            <a
+              href="https://www.linkedin.com/in/vaishnavi-bele-019316277"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <Linkedin /> LinkedIn <ArrowUpRight size={13} />
+            </a>
+
+            <a href="mailto:vaishnavibele693@gmail.com">
+              <Mail /> Email <ArrowUpRight size={13} />
+            </a>
+          </div>
+        </div>
+
+        <div className="contact-art">
+          <div className="contact-doodle-card">
+            <span className="contact-doodle-star">
+              <PencilLine size={22} />
+            </span>
+
+            <span className="contact-doodle-label">
+              A GOOD IDEA
+              <br />
+              STARTS SOMEWHERE
+            </span>
+
+            <div className="contact-doodle-icon">
+              <Lightbulb size={58} />
+            </div>
+
+            <strong>
+              Think it.
+              <br />
+              <em>Build it.</em>
+              <br />
+              Share it.
+            </strong>
+
+            <span className="contact-doodle-foot">
+              one curious step at a time ↗
             </span>
           </div>
 
-          {status === "success" && (
-            <p className="form-success" role="status">
-              ✓ Your message has been sent successfully!
-            </p>
-          )}
-
-          {status === "error" && (
-            <p className="form-error" role="alert">
-              Something went wrong. Please try again.
-            </p>
-          )}
-        </form>
+          <span className="contact-spark">
+            <Leaf size={24} />
+          </span>
+        </div>
       </div>
+
+      {/* Message form: only visible after clicking Say hello */}
+      {showMessageForm && (
+        <div className="contact-form-card" id="contact-form">
+
+          <button
+            type="button"
+            className="form-close-button"
+            onClick={closeMessageForm}
+            aria-label="Close message form"
+          >
+            ✕
+          </button>
+
+          <div className="contact-form-heading">
+            <h2>Write a Message</h2>
+
+            <p>
+              Send a message directly to{" "}
+              <a
+                href="mailto:vaishnavibele693@gmail.com"
+                className="contact-email-link"
+              >
+                vaishnavibele693@gmail.com
+              </a>.
+            </p>
+          </div>
+
+          <form
+            className="message-form"
+            onSubmit={handleSubmit}
+          >
+            <div className="form-row">
+              <label>
+                Name
+                <input
+                  type="text"
+                  name="name"
+                  placeholder="Your name"
+                  required
+                  maxLength={100}
+                />
+              </label>
+
+              <label>
+                Email
+                <input
+                  type="email"
+                  name="email"
+                  placeholder="you@example.com"
+                  required
+                  maxLength={254}
+                />
+              </label>
+            </div>
+
+            <label>
+              Subject (optional)
+              <input
+                type="text"
+                name="subject"
+                placeholder="Opportunity, collaboration, or project discussion"
+                maxLength={150}
+              />
+            </label>
+
+            <label>
+              Message
+              <textarea
+                name="message"
+                placeholder="Share a brief note about the role, project, or idea you'd like to discuss..."
+                required
+                rows={6}
+                maxLength={5000}
+              />
+            </label>
+
+            <div className="form-submit-row">
+              <button
+                type="submit"
+                className="button button-dark send-message-button"
+              >
+                <Send size={17} />
+                Send Message
+              </button>
+
+              <span className="form-recipient">
+                Direct response via vaishnavibele693@gmail.com
+              </span>
+            </div>
+
+            {status === "error" && (
+              <p className="form-error" role="alert">
+                Please enter a valid email and complete all required fields.
+              </p>
+            )}
+          </form>
+        </div>
+      )}
 
       <footer>
         <span>© 2026 Vaishnavi Bele</span>
+
         <span>
-          Made with curiosity, coffee & a little bit of code <Heart size={13} />
+          Made with curiosity, coffee & a little bit of code{" "}
+          <Heart size={13} />
         </span>
+
         <a href="#home">Back to top ↑</a>
       </footer>
+
     </section>
   );
 }
-
 
 function App() {
   const [minimumElapsed, setMinimumElapsed] = useState(false);

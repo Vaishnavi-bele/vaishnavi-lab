@@ -438,79 +438,100 @@ footer a{color:#397f78}
 }
 
 
-/* Contact message form */
+/* Contact form — matched to the portfolio's warm, illustrated visual system. */
 .contact-form-card {
   width: 100%;
   max-width: 900px;
-  margin: 0 auto;
-  padding: 42px;
-  background: #0d1220;
-  border: 1px solid #293044;
-  border-radius: 22px;
-  color: #f5f5f7;
+  margin: 42px auto 0;
+  padding: clamp(25px, 4vw, 42px);
+  box-sizing: border-box;
+  background: #fffdf7;
+  border: 1px solid #ded1c4;
+  border-radius: 14px;
+  color: #30283a;
+  box-shadow: 0 12px 30px #49344c0b;
+  scroll-margin-top: 100px;
 }
 
 .contact-form-heading h2 {
   margin: 0 0 10px;
-  font-size: 26px;
-  color: #fff;
+  color: #332b3b;
+  font: 800 26px/1.2 var(--round);
 }
 
 .contact-form-heading p {
-  margin: 0 0 32px;
-  color: #929bb0;
-  line-height: 1.6;
+  margin: 0 0 30px;
+  color: #6c6570;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.contact-email-link {
+  color: #397f78;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: #a9cbb9;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+
+.contact-email-link:hover {
+  color: #c35f48;
 }
 
 .message-form {
   display: flex;
   flex-direction: column;
-  gap: 25px;
+  gap: 22px;
 }
 
 .message-form label {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  color: #dce1ed;
-  font-size: 15px;
-  font-weight: 500;
+  gap: 9px;
+  color: #514956;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 25px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
 .message-form input:not([type="hidden"]),
 .message-form textarea {
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
-  padding: 16px 18px;
-  background: #080c18;
-  border: 1px solid #30374a;
-  border-radius: 11px;
+  padding: 14px 16px;
+  background: #fbf7ef;
+  border: 1px solid #d9cfc3;
+  border-radius: 8px;
   outline: none;
-  color: #fff;
+  color: #30283a;
   font: inherit;
-  font-size: 16px;
-  transition: border-color .2s, box-shadow .2s;
+  font-size: 14px;
+  line-height: 1.5;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
 }
 
 .message-form input::placeholder,
 .message-form textarea::placeholder {
-  color: #727d94;
+  color: #9a9090;
+  opacity: 1;
 }
 
 .message-form input:focus,
 .message-form textarea:focus {
-  border-color: #4389f5;
-  box-shadow: 0 0 0 3px #4389f522;
+  background: #fffdf8;
+  border-color: #397f78;
+  box-shadow: 0 0 0 3px #397f781c;
 }
 
 .message-form textarea {
-  min-height: 170px;
+  min-height: 165px;
   resize: vertical;
 }
 
@@ -518,41 +539,59 @@ footer a{color:#397f78}
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
 .send-message-button {
-  min-height: 58px;
-  padding: 0 27px;
-  background: #397ff0;
-  color: #fff;
-  border: none;
-  border-radius: 11px;
+  min-height: 48px;
+  padding: 0 22px;
+  background: #302b3a;
+  color: #fffdf7;
+  border: 1px solid #302b3a;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 10px;
+  font: 700 12px var(--round);
   cursor: pointer;
+  box-shadow: 4px 4px 0 #e9b95b;
+  transition: background .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.send-message-button:hover {
+  background: #397f78;
+  border-color: #397f78;
+  transform: translateY(-2px);
+  box-shadow: 4px 6px 0 #e9b95b;
 }
 
 .send-message-button:disabled {
   opacity: .65;
   cursor: not-allowed;
+  transform: none;
 }
 
 .form-recipient {
-  color: #929bb0;
-  font-size: 14px;
+  color: #817681;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.form-success,
+.form-error {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
 }
 
 .form-success {
-  color: #65d69a;
-  margin: 0;
+  color: #39745d;
 }
 
 .form-error {
-  color: #ff8585;
-  margin: 0;
+  color: #b94f43;
 }
 
 .form-honeypot {
@@ -560,17 +599,30 @@ footer a{color:#397f78}
   left: -10000px !important;
   width: 1px !important;
   height: 1px !important;
+  overflow: hidden !important;
   opacity: 0 !important;
+}
+
+.message-form :focus-visible,
+.send-message-button:focus-visible {
+  outline: 3px solid #397f78;
+  outline-offset: 3px;
 }
 
 @media (max-width: 650px) {
   .contact-form-card {
+    margin-top: 30px;
     padding: 25px 20px;
+    border-radius: 11px;
+  }
+
+  .contact-form-heading h2 {
+    font-size: 23px;
   }
 
   .form-row {
-    grid-template-columns: 1fr;
-    gap: 25px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
   }
 
   .form-submit-row {
@@ -578,7 +630,31 @@ footer a{color:#397f78}
     flex-direction: column;
   }
 
-  .form-recipient {
-    overflow-wrap: anywhere;
+  .send-message-button {
+    width: 100%;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .message-form input,
+  .message-form textarea,
+  .send-message-button {
+    transition: none;
+  }
+}
+
+.form-close-button {
+  display: block;
+  margin-left: auto;
+  margin-bottom: 12px;
+  border: 0;
+  background: transparent;
+  color: #716b78;
+  font-size: 21px;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.form-close-button:hover {
+  color: #e46f55;
 }
